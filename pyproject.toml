@@ -6,16 +6,30 @@ requires-python = ">=3.11"
 dependencies = [
     "squigglepy",
     "numpy",
-    "pandas",
+    "pandas>=2.0",
     "scipy",
     "matplotlib",
     "requests",
     "python-dateutil",
+    # The export of the published tables to S3 (build.py, tests/)
+    "pyairtable>=3.1",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
 # Running notebooks headlessly (pipeline.tools.run_notebook) and pushing to Airtable
 dev = ["nbclient", "nbformat", "ipykernel", "python-dotenv"]
 
+# Groups uv installs for the S3 export (.github/workflows/data.yml); pip ignores them.
+[dependency-groups]
+dev = ["pytest>=8.0"]
+upload = ["boto3>=1.34"]
+
 [tool.setuptools]
 packages = ["models", "pipeline", "pipeline.tools"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

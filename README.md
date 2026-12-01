@@ -16,6 +16,7 @@ pipeline/            the schema, the staging build, validation, the Airtable pus
 staging/             local copy of what Airtable should hold
 hub/                 HTML rebuild of the AI Chip Sales and AI Chip Owners explorers, reading staging/
 docs/                schema.md (the schema), current_schema.md (the old one), refactor_plan.md
+build.py, datapackage.yaml, tests/, .github/   the hourly export of the published Airtable tables to S3 (see "Website data")
 ```
 
 Install the dependencies with `pip install -e .` (add `[dev]` to run notebooks headlessly or
@@ -173,3 +174,25 @@ example. Then rebuild staging and push as above.
 
 More detail: `pipeline/README.md` (every script), `staging/README.md` (the staging build),
 `docs/refactor_plan.md` (the plan), and `HANDOFF.md` (open issues).
+
+## Website data
+
+`.github/workflows/data.yml` copies the tables epoch.ai publishes from Airtable to S3, so the
+website can read them from there instead of from Airtable directly. Every hour (at :20), and
+on pull requests and pushes to main, it runs `build.py`, which exports the published Airtable
+views to `output/`, checks them against `datapackage.yaml` (`tests/`), and uploads them to
+`s3://epoch-datahub/ai-chip-counts/`. Pull requests upload to a preview folder instead.
+
+- **It reads only Airtable.** Nothing in `csv_export/`, `owners_csv_export/`, `outputs/` or
+  `staging/` is read or uploaded, so a change reaches the website only once it is in Airtable.
+  `output/` (git-ignored) is the export's scratch folder and has nothing to do with `outputs/`.
+- **It exports the tables the website shows today:** organizations, chip types and the six old
+  sales and owners tables. The six new tables aren't exported yet. Switching the website to
+  them means changing `TABLES` in `build.py` and the columns in `datapackage.yaml`.
+- **If you add, rename or remove a column in a published Airtable view,** update
+  `datapackage.yaml` to match, or the check fails and the upload stops until it does.
+- **If you change the dependencies in `pyproject.toml`,** run `uv lock` and commit `uv.lock`,
+  or the workflow's `uv sync --locked` fails.
+
+To run the export locally: `AIRTABLE_READ_TOKEN=... uv run python build.py && uv run pytest`.
+The token only needs to read the base (`data.records:read` and `schema.bases:read`).

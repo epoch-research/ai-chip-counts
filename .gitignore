@@ -7,3 +7,7 @@ staging/_snapshots/
 .DS_Store
 *.pyc
 .ipynb_checkpoints/
+# The S3 export (build.py) and its tooling
+.venv/
+output/
+.pytest_cache/
