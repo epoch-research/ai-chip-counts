@@ -1,17 +1,32 @@
 [project]
 name = "ai-chip-counts"
 version = "0.1.0"
-description = "Estimates of AI chip sales and owners, and the export of the published tables to S3."
+description = "Models and data pipeline behind epoch.ai/data/ai-chip-sales and ai-chip-owners"
 requires-python = ">=3.11"
 dependencies = [
+    "squigglepy",
+    "numpy",
     "pandas>=2.0",
+    "scipy",
+    "matplotlib",
+    "requests",
+    "python-dateutil",
+    # The export of the published tables to S3 (build.py, tests/)
     "pyairtable>=3.1",
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+# Running notebooks headlessly (pipeline.tools.run_notebook) and pushing to Airtable
+dev = ["nbclient", "nbformat", "ipykernel", "python-dotenv"]
+
+# Groups uv installs for the S3 export (.github/workflows/data.yml); pip ignores them.
 [dependency-groups]
 dev = ["pytest>=8.0"]
 upload = ["boto3>=1.34"]
+
+[tool.setuptools]
+packages = ["models", "pipeline", "pipeline.tools"]
 
 [tool.uv]
 package = false
