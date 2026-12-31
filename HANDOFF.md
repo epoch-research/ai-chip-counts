@@ -27,6 +27,10 @@ Cross-session state for ai-chip-counts. Keep under about 40 lines; git history i
   REVIEW only for v6e Q2 2026 p5 (145 vs 0 units). notebooks/tpu.ipynb not re-executed. Uncommitted.
 - 2026-10-16: merged main (Trainium H1 2026, Colab cells). `trainium_model.export_canonical`
   replaces the notebook's export cell; Trainium3 added to `pipeline/chip_type_map.csv`.
+- 2026-12-31: Nvidia's R200 is published as `Rubin`, matching chip_types. The model and the data sheet's columns
+  keep `R200`; exports go through `chip_schema.canonical_chip`. Legacy row Names stay "R200" because they are
+  Airtable merge keys. Nvidia rerun with the sheet's H20 timing update; exports match the live Airtable rows.
+  Owners exports not rerun.
 - 2026-09-30: TPU rerun with Broadcom Q3 FY26 and the new TPU v8i. v8i's 8-bit OP/s is
   Google's FP4 figure (1.01e16, kept deliberately) and it has no TDP, so its own power is blank.
   Legacy TPU by-chip exports now carry `Total TDP (W)` columns for the manual import, and

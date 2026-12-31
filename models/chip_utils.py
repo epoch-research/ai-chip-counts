@@ -5,6 +5,8 @@ import pandas as pd
 import squigglepy as sq
 from datetime import datetime
 
+from pipeline.chip_schema import canonical_chip
+
 # Warn (not error) on invalid operations like NaN
 np.seterr(invalid='raise')
 
@@ -1146,7 +1148,7 @@ def export_nvidia_owners_csvs(
                 })
                 tail = _tail_cols(cq)
                 # Insert Chip type and Incomplete before the trailing columns
-                row['Chip type'] = chip
+                row['Chip type'] = canonical_chip(chip)
                 row['Incomplete'] = incomplete_flag
                 row.update(tail)
                 by_chip_rows.append(row)
@@ -1197,7 +1199,7 @@ def export_nvidia_owners_csvs(
                         inc_note = incomplete_note_fn(start_date, end_date)
                         if inc_note:
                             incomplete_flag = 'checked'
-                    row['Chip type'] = chip
+                    row['Chip type'] = canonical_chip(chip)
                     row['Incomplete'] = incomplete_flag
                     row.update(tail)
                     timeline_by_chip_rows.append(row)
