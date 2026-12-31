@@ -85,7 +85,7 @@ FALLBACK_SPECS = {
     'v5p': {'tops': 918,  'tdp': 540},
     'v6e': {'tops': 1836, 'tdp': 380},
     'v7':  {'tops': 4614, 'tdp': 960},
-    'v8i': {'tops': 10100, 'tdp': None},  # Google hasn't published a TDP; power is left blank
+    'v8i': {'tops': 10100, 'tdp': 1050},  # unofficial: from Google's claim of up to 2x v7's performance per watt
 }
 
 H100_TOPS = 1979  # reference for H100-equivalent calculation
@@ -165,10 +165,10 @@ def load_inputs(verbose=True):
         share = sq.norm(row['share_p5'], row['share_p95'], lclip=0, rclip=1)
         customer_mix.setdefault((row['quarter'], row['version']), []).append((row['customer'], share))
     p_rack = {}
-    for customer, rows in customer_mix_df.dropna(subset=["quarter"]).groupby('customer'):
+    for (quarter, customer), rows in customer_mix_df.dropna(subset=["quarter"]).groupby(['quarter', 'customer']):
         if rows['p_rack'].nunique() != 1:
-            raise ValueError(f"customer_mix gives {customer} more than one p_rack; booking is one fact per customer")
-        p_rack[customer] = float(rows['p_rack'].iloc[0])
+            raise ValueError(f"customer_mix gives {customer} more than one p_rack in {quarter}")
+        p_rack[(quarter, customer)] = float(rows['p_rack'].iloc[0])
 
     # Selling price per TPU in a finished rack. Unlike tpu_cost this already includes
     # Broadcom's margin, so no margin is applied to it.
@@ -267,11 +267,13 @@ def run_model(n_samples=N_SAMPLES, price_correlation=PRICE_CORRELATION, inputs=N
     def quarter_price(quarter, version):
         return tpu_cost[version] / (1 - margin_by_quarter[quarter])
 
-    # Booking method and rack price are drawn once per run and shared across quarters, so a
-    # world where a customer's revenue is booked as racks stays that way for every quarter.
+    # Each customer's booking percentile and the rack price are drawn once per run and shared
+    # across quarters. A quarter is booked as racks when the percentile falls below that
+    # quarter's chance, so any world booked as racks in a low-chance quarter is also booked as
+    # racks in every higher-chance one, and equal chances mean the same booking throughout.
     # They are drawn on first use rather than up front, so quarters with no customer rows
     # see exactly the same random draws as a run without this adjustment.
-    is_rack, rack_price_samples = {}, {}
+    booking_percentile, rack_price_samples = {}, {}
     units_before_racks = {}
 
     def convert_customer_revenue(quarter, version, revenue, shares, price, units):
@@ -282,13 +284,14 @@ def run_model(n_samples=N_SAMPLES, price_correlation=PRICE_CORRELATION, inputs=N
         if version not in rack_price_samples:
             rack_price_samples[version] = inputs["rack_price"][version] @ n_samples
         for customer, share_dist in rows:
-            if customer not in is_rack:
-                is_rack[customer] = (sq.bernoulli(inputs["p_rack"][customer]) @ n_samples).astype(bool)
+            if customer not in booking_percentile:
+                booking_percentile[customer] = sq.uniform(0, 1) @ n_samples
+            is_rack = booking_percentile[customer] < inputs["p_rack"][(quarter, customer)]
             # The customer's slice can't exceed this version's share of the quarter's revenue
             customer_revenue = np.minimum(share_dist @ n_samples, shares) * revenue
             # A unit in a rack never sells for less than the bare chip
             rack_price = np.maximum(rack_price_samples[version], price)
-            price_per_unit = np.where(is_rack[customer], rack_price, price)
+            price_per_unit = np.where(is_rack, rack_price, price)
             # Take the slice out at the chip price and add it back at its own price per unit
             units = units - customer_revenue / price + customer_revenue / price_per_unit
         return units
@@ -666,7 +669,7 @@ def export_csvs(results):
             units_total += arr
             if version in specs:
                 h100e_total += arr * (specs[version]['tops'] / H100_TOPS)
-                # A chip with no TDP (v8i) is left out: a slight power undercount
+                # A chip with no TDP is left out, so power is undercounted
                 if specs[version]['tdp'] is not None:
                     power_total_w += arr * specs[version]['tdp']
         power_mw = power_total_w / 1e6
@@ -720,7 +723,7 @@ def export_csvs(results):
             units_total += arr
             if version in specs:
                 h100e_total += arr * (specs[version]['tops'] / H100_TOPS)
-                # A chip with no TDP (v8i) is left out: a slight power undercount
+                # A chip with no TDP is left out, so power is undercounted
                 if specs[version]['tdp'] is not None:
                     power_total_w += arr * specs[version]['tdp']
 
