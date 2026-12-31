@@ -54,8 +54,8 @@ python3.11 -m pipeline.tools.compare_canonical nvidia
 
 - **Designer-level cost for converted rows** is the sum of the per-chip cost rows. The
   median is exact only if the chips move together, and each such row says so in Notes.
-- **Chips with a missing spec** in `chip_types.csv` (Trainium1 and Siyuan 590 have no price,
-  TPU v8i no TDP) have that metric blank on their own rows. Modelled designer totals leave them
+- **Chips with a missing spec** in `chip_types.csv` (Trainium1 and Siyuan 590 have no price)
+  have that metric blank on their own rows. Modelled designer totals leave them
   out, a slight undercount named in Notes. Curated designer rows (Cambricon) keep whatever
   Airtable holds, which is blank cost.
 - **`curated/` was snapshotted once** by `pipeline/tools/snapshot_curated_rows.py`, which also

@@ -1,42 +1,42 @@
 {
-  "generated": "2026-11-05 11:51",
+  "generated": "2026-12-31 17:19",
   "tables": {
     "sales_quarterly_by_chip": {
-      "rows": 166,
+      "rows": 168,
       "sources": {
         "outputs/canonical/nvidia": 54,
-        "outputs/canonical/tpu": 38,
+        "outputs/canonical/tpu": 40,
         "outputs/canonical/amd": 35,
         "staging/curated": 24,
         "outputs/canonical/trainium": 15
       }
     },
     "sales_cumulative_by_chip": {
-      "rows": 261,
+      "rows": 268,
       "sources": {
         "outputs/canonical/nvidia": 92,
-        "outputs/canonical/tpu": 76,
+        "outputs/canonical/tpu": 83,
         "outputs/canonical/amd": 48,
         "staging/curated": 24,
         "outputs/canonical/trainium": 21
       }
     },
     "sales_cumulative_by_designer": {
-      "rows": 71,
+      "rows": 72,
       "sources": {
         "outputs/canonical/nvidia": 19,
-        "outputs/canonical/tpu": 16,
+        "outputs/canonical/tpu": 17,
         "staging/curated": 16,
         "outputs/canonical/amd": 10,
         "outputs/canonical/trainium": 10
       }
     },
     "owners_quarterly_by_chip": {
-      "rows": 392,
+      "rows": 394,
       "sources": {
         "outputs/canonical/nvidia_owners": 179,
         "outputs/canonical/amd": 78,
-        "outputs/canonical/tpu": 38,
+        "outputs/canonical/tpu": 40,
         "outputs/canonical/nvidia_other": 32,
         "staging/curated": 32,
         "outputs/canonical/coreweave": 18,
@@ -44,11 +44,11 @@
       }
     },
     "owners_cumulative_by_chip": {
-      "rows": 537,
+      "rows": 544,
       "sources": {
         "outputs/canonical/nvidia_owners": 263,
         "outputs/canonical/amd": 85,
-        "outputs/canonical/tpu": 76,
+        "outputs/canonical/tpu": 83,
         "outputs/canonical/nvidia_other": 42,
         "staging/curated": 32,
         "outputs/canonical/trainium": 21,
@@ -56,13 +56,13 @@
       }
     },
     "owners_cumulative_by_designer": {
-      "rows": 220,
+      "rows": 221,
       "sources": {
         "outputs/canonical/nvidia_owners": 102,
         "outputs/canonical/amd": 33,
         "staging/curated": 30,
         "outputs/canonical/nvidia_other": 17,
-        "outputs/canonical/tpu": 16,
+        "outputs/canonical/tpu": 17,
         "outputs/canonical/coreweave": 12,
         "outputs/canonical/trainium": 10
       }

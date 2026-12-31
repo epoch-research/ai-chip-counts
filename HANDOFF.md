@@ -2,7 +2,7 @@
 
 Cross-session state for ai-chip-counts. Keep under about 40 lines; git history is the journal.
 
-## In flight (branch `backend-refactor`, uncommitted as of 2026-09-24)
+## In flight (back-end refactor, merged to `main`)
 
 - **Canonical schema** (`docs/schema.md`, decided 2026-09-24) lives in `pipeline/chip_schema.py`.
   Each model family passes unit samples through it into `outputs/canonical/<family>/`; legacy
@@ -17,6 +17,15 @@ Cross-session state for ai-chip-counts. Keep under about 40 lines; git history i
 
 ## Recent changes
 
+- 2026-12-31 (branch `tpu-q4-fy26`): TPU rerun with Broadcom Q4 FY26: 3.19M H100e (v7 1.71M, v8i
+  1.48M), matching Venkat's separate run within 1%. Earlier fiscal quarters unchanged. `p_rack` may now
+  differ by quarter (sheet: Q3 0.25, Q4 0.15): each draw keeps one booking percentile per customer,
+  compared with each quarter's chance. Staging rebuilt. Google TPU rows pushed the same day to the three
+  sales tables in both the older (live site) and new Airtable sets; owners tables and Trainium rows not pushed.
+  Backups: `staging/_snapshots/*-20261231-170928.json` (local only).
+- 2026-12-31: TPU v8i power now uses an unofficial 1,050 W TDP (Google's "up to 2x" Ironwood performance per
+  watt; derivation in chip_types Notes), set in Airtable, `staging/chip_types.csv` and `models/tpu.py`. Google
+  cumulative power through Q3 2026: 3,865 -> 4,106 MW. Pushed to the same sales tables.
 - 2026-11-03: TPU model reads new `rack_prices` and `customer_mix` tabs: Anthropic's Q3 FY26 v7
   revenue may be booked as racks (`adjust_units` hook in `chip_utils`); no median-pinning blend, unlike
   the data insight's notebook.
@@ -24,11 +33,11 @@ Cross-session state for ai-chip-counts. Keep under about 40 lines; git history i
   a draw keeps its price percentile across quarters, but each quarter uses its own margin range. The
   old rescaled-deflation method gave every quarter Q1 FY23's 55-70% spread. FY26 intervals narrow;
   medians move <=1.3% (v8i +3% from the Q3 revenue edit). Exports and staging rerun; validate says
-  REVIEW only for v6e Q2 2026 p5 (145 vs 0 units). notebooks/tpu.ipynb not re-executed. Uncommitted.
+  REVIEW only for v6e Q2 2026 p5 (145 vs 0 units). notebooks/tpu.ipynb not re-executed.
 - 2026-10-16: merged main (Trainium H1 2026, Colab cells). `trainium_model.export_canonical`
   replaces the notebook's export cell; Trainium3 added to `pipeline/chip_type_map.csv`.
 - 2026-09-30: TPU rerun with Broadcom Q3 FY26 and the new TPU v8i. v8i's 8-bit OP/s is
-  Google's FP4 figure (1.01e16, kept deliberately) and it has no TDP, so its own power is blank.
+  Google's FP4 figure (1.01e16, kept deliberately).
   Legacy TPU by-chip exports now carry `Total TDP (W)` columns for the manual import, and
   `pipeline/validate.py` compares them. Not yet pushed to the new Airtable tables.
 - 2026-09-30: `chip_schema` designer totals undercount instead of blanking when a chip lacks a
@@ -48,6 +57,9 @@ Cross-session state for ai-chip-counts. Keep under about 40 lines; git history i
 
 ## Open decisions
 
+- TPU Q4 FY26 mix: the sheet's notes call the v7/v8i ranges shares of *unit shipments*, but the model
+  applies them to revenue. Read as unit shares, Q4 is about 3.3M H100e (v7 1.5M, v8i 1.8M). Ask Venkat; if
+  units, convert the sheet's ranges, rerun and re-push.
 - AMD: the sheet's FY26 Q2 revenue range changed after the 8/28 export and the committed
   owners CSVs date from April; a rerun changes both. Owners updates for 2026 are deferred.
 - Cost for Nvidia, AMD and Trainium uses `chip_types` list prices, as production does. Using the
